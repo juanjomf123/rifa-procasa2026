@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Rifa Procasa2026</title>
+<style>
+body { font-family: Arial; background:#f4f6f8; text-align:center; }
+.card { background:#fff; padding:20px; max-width:400px; margin:auto; border-radius:8px; }
+button { padding:10px 20px; background:#2e7d32; color:#fff; border:none; border-radius:5px; }
+input, select { width:90%; padding:8px; margin:5px 0; }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h2>🎟️ Rifa Procasa2026</h2>
+  <p>🎁 Premio: <b>$1.000.000</b></p>
+  <p>🎟️ Boleta: <b>$20.000</b></p>
+  <p>📅 Sorteo: 8 de mayo de 2026</p>
+  <p>🎰 Método: Lotería de Medellín</p>
+
+  <h3 id="estado">Cargando...</h3>
+
+  <div id="formulario">
+    <input id="nombre" placeholder="Nombre completo">
+    <input id="whatsapp" placeholder="WhatsApp">
+    <select id="pago">
+      <option value="Digital">Pago digital</option>
+      <option value="Efectivo">Efectivo</option>
+    </select>
+    <br><br>
+    <button onclick="participar()">Participar</button>
+  </div>
+
+  <div id="resultado"></div>
+</div>
+
+<script>
+const API = "PEGA_AQUI_TU_URL_DEL_SCRIPT";
+
+function cargarEstado() {
+  fetch(API + "?accion=estado")
+    .then(r => r.json())
+    .then(d => {
+      if (d.disponibles > 0) {
+        document.getElementById("estado").innerHTML =
+          "✅ Boletas disponibles: " + d.disponibles + " / 100";
+      } else {
+        document.getElementById("estado").innerHTML =
+          "❌ Rifa cerrada – Gracias por participar";
+        document.getElementById("formulario").style.display = "none";
+      }
+    });
+}
+
+function participar() {
+  const nombre = document.getElementById("nombre").value;
+  const whatsapp = document.getElementById("whatsapp").value;
+  const pago = document.getElementById("pago").value;
+
+  fetch(API + "?accion=registrar&nombre=" + encodeURIComponent(nombre) +
+        "&whatsapp=" + encodeURIComponent(whatsapp) +
+        "&pago=" + encodeURIComponent(pago))
+    .then(r => r.json())
+    .then(d => {
+      if (d.numero === "SIN_CUPOS") {
+        document.getElementById("resultado").innerHTML =
+          "❌ Rifa cerrada – Gracias por participar";
+      } else {
+        document.getElementById("resultado").innerHTML =
+          "🎉 ¡Gracias! Tu número asignado es <b>" + d.numero + "</b>";
+        cargarEstado();
+      }
+    });
+}
+
+cargarEstado();
+</script>
+</body>
+</html>
